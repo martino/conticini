@@ -1,7 +1,7 @@
 // Punteggi e progressi, salvati sul dispositivo.
 (() => {
   const CHIAVE = 'conticini.v1';
-  const vuoto = () => ({ partite: [], errori: {}, audio: true, inCorso: null });
+  const vuoto = () => ({ partite: [], errori: {}, ripasso: {}, audio: true, inCorso: null });
 
   globalThis.Archivio = class Archivio {
     constructor(memoria, config) {
@@ -11,10 +11,20 @@
       this.dati = vuoto();
       try {
         const letti = JSON.parse(memoria.getItem(CHIAVE));
-        if (letti && Array.isArray(letti.partite)) this.dati = { ...vuoto(), ...letti };
+        if (letti && Array.isArray(letti.partite)) {
+          this.dati = { ...vuoto(), ...letti };
+          // Salvataggi nati prima del ripasso: si parte dagli errori già fatti.
+          if (!letti.ripasso) this.dati.ripasso = this.#dagliErrori();
+        }
       } catch { /* dati illeggibili: si riparte da zero */ }
       // Una partita rimasta in corso vuol dire che la pagina è stata chiusa.
       if (this.dati.inCorso) this.registra({ ...this.dati.inCorso, esito: 'interrotta' });
+    }
+
+    #dagliErrori() {
+      const { pesoErrore, pesoMassimo } = this.config.ripasso;
+      return Object.fromEntries(Object.entries(this.dati.errori)
+        .map(([testo, n]) => [testo, Math.min(pesoMassimo, n * pesoErrore)]));
     }
 
     #scrivi() {
@@ -26,6 +36,7 @@
 
     get partite() { return this.dati.partite; }
     get totaleSalvati() { return this.partite.reduce((t, p) => t + p.salvati, 0); }
+    get ripasso() { return this.dati.ripasso; }
     get audio() { return this.dati.audio; }
     set audio(v) { this.dati.audio = v; this.#scrivi(); }
 
@@ -44,18 +55,19 @@
       return this.config.scuderia.filter((c) => c.servono <= this.totaleSalvati);
     }
 
-    salvaInCorso({ livello, punti, salvati, errori }) {
-      this.dati.inCorso = { livello, punti, salvati, errori };
+    salvaInCorso({ livello, punti, salvati, errori, ripasso }) {
+      this.dati.inCorso = { livello, punti, salvati, errori, ripasso };
       this.#scrivi();
     }
 
-    registra({ livello, punti, salvati, esito, errori }) {
+    registra({ livello, punti, salvati, esito, errori, ripasso }) {
       const prima = this.cavalliSbloccati();
       const record = punti > this.record(livello);
       this.partite.push({ data: new Date().toISOString(), livello, punti, salvati, esito });
       for (const [testo, n] of Object.entries(errori)) {
         this.dati.errori[testo] = (this.dati.errori[testo] ?? 0) + n;
       }
+      if (ripasso) this.dati.ripasso = ripasso;
       this.dati.inCorso = null;
       this.#scrivi();
       return { record, nuovi: this.cavalliSbloccati().filter((c) => !prima.includes(c)) };

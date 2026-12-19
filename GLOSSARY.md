@@ -25,5 +25,8 @@ Un singolo tentativo di un livello, dall'inizio alla fine (vinta, persa o interr
 Risposte giuste consecutive; si azzera con un errore o con un cavallo nel fango.
 _Avoid_: combo
 
+**Ripasso**:
+I conti sbagliati che tornano più spesso nelle partite seguenti, finché non vengono imparati.
+
 **Scuderia**:
 La collezione di cavalli speciali, sbloccati in base ai cavalli salvati in tutte le partite.

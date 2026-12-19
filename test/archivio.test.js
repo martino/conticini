@@ -52,3 +52,17 @@ test('dati corrotti o memoria bloccata non rompono il gioco', () => {
   const a = new Archivio(rotta, C); a.registra(partita());
   assert.equal(a.partite.length, 1); assert.equal(a.persistente, false);
 });
+
+test('il ripasso si conserva tra una partita e la successiva', () => {
+  const m = memoria(); const a = new Archivio(m, C);
+  a.registra(partita({ ripasso: { '7 × 8': 2 } }));
+  assert.deepEqual(new Archivio(m, C).ripasso, { '7 × 8': 2 });
+  a.salvaInCorso(partita({ ripasso: { '6 × 9': 4 } }));
+  assert.deepEqual(new Archivio(m, C).ripasso, { '6 × 9': 4 });
+});
+
+test('chi ha già giocato parte dagli errori già registrati', () => {
+  const m = memoria();
+  m.setItem('conticini.v1', JSON.stringify({ partite: [], errori: { '7 × 8': 1, '6 + 7': 50 }, audio: true, inCorso: null }));
+  assert.deepEqual(new Archivio(m, C).ripasso, { '7 × 8': C.ripasso.pesoErrore, '6 + 7': C.ripasso.pesoMassimo });
+});

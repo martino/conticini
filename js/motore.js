@@ -15,6 +15,19 @@
     return { a, b, segno: '+', risultato, testo: `${a} + ${b}` };
   }
 
+  function leggiOperazione(testo) {
+    const [a, segno, b] = testo.split(' ').map((x, i) => (i === 1 ? x : Number(x)));
+    return { a, b, segno, risultato: segno === '+' ? a + b : a * b, testo };
+  }
+
+  function rispetta(regola, { a, b, segno, risultato }) {
+    if (regola.tipo === 'moltiplicazione') {
+      return segno === '×' && Math.min(a, b) >= regola.min && Math.max(a, b) <= regola.max;
+    }
+    return segno === '+' && Math.min(a, b) >= regola.addendoMin
+      && risultato >= regola.risultatoMin && risultato <= regola.risultatoMax;
+  }
+
   function parametriPasso(livello, passo) {
     return {
       secondi: Math.max(livello.secondiMinimi, livello.secondiCaduta * livello.fattore ** passo),
@@ -26,7 +39,7 @@
   const RICORDA_ULTIME = 5;
 
   class Partita {
-    constructor({ config, livelloId }) {
+    constructor({ config, livelloId, ripasso = {} }) {
       this.config = config;
       this.livello = config.livelli.find((l) => l.id === livelloId);
       this.cuori = config.cuori;
@@ -36,6 +49,7 @@
       this.scritto = '';
       this.attivi = [];
       this.errori = {};
+      this.ripasso = { ...ripasso }; // conto → peso
       this.finita = false;
       this.daRipetere = [];
       this.ultime = [];
@@ -91,6 +105,7 @@
       this.attivi = this.attivi.filter((a) => a !== cavallo);
       this.salvati += 1;
       this.serie += 1;
+      this.#imparato(cavallo.op);
       const bonus = Math.min(p.bonusMassimo, Math.floor(this.serie / p.serieOgni) * p.bonusSerie);
       const guadagno = p.perCavallo + bonus;
       this.punti += guadagno;
@@ -124,7 +139,17 @@
       return eventi;
     }
 
-    #segnaErrore(op) { this.errori[op.testo] = (this.errori[op.testo] ?? 0) + 1; }
+    #segnaErrore({ testo }) {
+      const { pesoErrore, pesoMassimo } = this.config.ripasso;
+      this.errori[testo] = (this.errori[testo] ?? 0) + 1;
+      this.ripasso[testo] = Math.min(pesoMassimo, (this.ripasso[testo] ?? 0) + pesoErrore);
+    }
+
+    #imparato({ testo }) {
+      if (!(testo in this.ripasso)) return;
+      this.ripasso[testo] -= 1;
+      if (this.ripasso[testo] <= 0) delete this.ripasso[testo];
+    }
 
     #finisci(esito) {
       this.finita = true;
@@ -160,14 +185,33 @@
     #scegliOperazione() {
       this.daRipetere.forEach((r) => { r.tra -= 1; });
       const i = this.daRipetere.findIndex((r) => r.tra < 0 && !this.#ambigua(r.op));
-      if (i >= 0) return this.daRipetere.splice(i, 1)[0].op;
+      if (i >= 0) return this.#ricorda(this.daRipetere.splice(i, 1)[0].op);
+      if (Math.random() < this.config.ripasso.probabilita) {
+        const op = this.#daRipassare();
+        if (op) return this.#ricorda(op);
+      }
       for (let prova = 0; prova < 200; prova++) {
         const op = generaOperazione(this.config.operazioni[aCaso(this.livello.operazioni)]);
         if (this.#ambigua(op) || this.ultime.includes(op.testo)) continue;
-        this.ultime = [...this.ultime, op.testo].slice(-RICORDA_ULTIME);
-        return op;
+        return this.#ricorda(op);
       }
       return null;
+    }
+
+    #ricorda(op) {
+      this.ultime = [...this.ultime, op.testo].slice(-RICORDA_ULTIME);
+      return op;
+    }
+
+    // Pesca fra i conti da ripassare adatti al livello: più peso, più probabile.
+    #daRipassare() {
+      const regole = this.livello.operazioni.map((nome) => this.config.operazioni[nome]);
+      const adatti = Object.keys(this.ripasso).map(leggiOperazione).filter((op) => (
+        regole.some((r) => rispetta(r, op)) && !this.#ambigua(op) && !this.ultime.includes(op.testo)
+        && !this.daRipetere.some((r) => r.op.testo === op.testo)));
+      const totale = adatti.reduce((t, op) => t + this.ripasso[op.testo], 0);
+      let punto = Math.random() * totale;
+      return adatti.find((op) => (punto -= this.ripasso[op.testo]) < 0);
     }
 
     // Due risultati in cielo non possono essere uguali né iniziare uno con
@@ -181,5 +225,5 @@
     }
   }
 
-  globalThis.Motore = { Partita, generaOperazione, parametriPasso };
+  globalThis.Motore = { Partita, generaOperazione, leggiOperazione, parametriPasso };
 })();

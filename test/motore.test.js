@@ -133,3 +133,52 @@ test('i risultati in cielo non sono mai ambigui e le corsie mai occupate due vol
   }
   assert.equal(massimo, 3);
 });
+
+// ---------- Ripasso ----------
+const conRipasso = (id, ripasso, probabilita = 1) =>
+  new Partita({ config: { ...C, ripasso: { ...C.ripasso, probabilita } }, livelloId: id, ripasso });
+function contiUsciti(p, quanti) {
+  const usciti = [];
+  for (let i = 0; i < quanti; i++) { usciti.push(aspettaCavallo(p).op.testo); salvaUno(p); }
+  return usciti;
+}
+
+test('i conti da ripassare escono più spesso degli altri', () => {
+  let con = 0; let senza = 0;
+  for (let i = 0; i < 300; i++) {
+    con += contiUsciti(conRipasso(2, { '7 × 8': 4 }, C.ripasso.probabilita), 15).includes('7 × 8');
+    senza += contiUsciti(nuova(2), 15).includes('7 × 8');
+  }
+  assert.ok(con > senza * 2, `con ripasso ${con}, senza ${senza}`);
+});
+
+test('un livello ripassa solo i conti del suo tipo', () => {
+  const ripasso = { '7 × 8': 6, '47 + 38': 6, '7 + 5': 6 };
+  const somme = contiUsciti(conRipasso(1, ripasso), 15);
+  assert.ok(somme.includes('7 + 5'));
+  assert.ok(!somme.includes('7 × 8') && !somme.includes('47 + 38'));
+  assert.ok(!contiUsciti(conRipasso(4, ripasso), 40).includes('7 + 5'));
+});
+
+test('un conto ripassato bene pesa sempre meno, fino a sparire', () => {
+  const originale = { '7 × 8': 1 };
+  const p = conRipasso(2, originale);
+  assert.equal(aspettaCavallo(p).op.testo, '7 × 8');
+  salvaUno(p);
+  assert.deepEqual(p.ripasso, {});
+  assert.deepEqual(originale, { '7 × 8': 1 });
+});
+
+test('un errore aggiunge il conto al ripasso, senza superare il massimo', () => {
+  const p = nuova(); const { testo } = aspettaCavallo(p).op;
+  while (p.cuori === 3) p.avanza(0.05);
+  assert.equal(p.ripasso[testo], C.ripasso.pesoErrore);
+  const q = conRipasso(2, { '7 × 8': C.ripasso.pesoMassimo }); aspettaCavallo(q);
+  while (q.cuori === 3) q.avanza(0.05);
+  assert.equal(q.ripasso['7 × 8'], C.ripasso.pesoMassimo);
+});
+
+test('anche con il ripasso un conto non si ripete subito', () => {
+  const usciti = contiUsciti(conRipasso(4, { '7 × 8': 6 }), 30);
+  usciti.forEach((t, i) => assert.ok(!usciti.slice(i + 1, i + 6).includes(t), usciti.join()));
+});

@@ -16,6 +16,17 @@ globalThis.CONFIG = {
   // Un'operazione mancata ritorna dopo questo numero di altri cavalli.
   ripetiDopo: 3,
 
+  // Ripasso: i conti sbagliati tornano più spesso anche nelle partite seguenti.
+  ripasso: {
+    // Quanti cavalli su uno portano un conto da ripassare (0.25 = uno su
+    // quattro, 0 = mai), se ce ne sono di adatti al livello.
+    probabilita: 0.25,
+    // Ogni errore aggiunge questo peso, ogni risposta giusta toglie 1:
+    // a zero il conto è imparato. Più peso = esce più spesso degli altri.
+    pesoErrore: 2,
+    pesoMassimo: 6,
+  },
+
   punti: {
     perCavallo: 10,
     // Ogni 5 risposte giuste di fila il bonus per cavallo cresce di 5, fino a 15.

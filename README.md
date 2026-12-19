@@ -17,6 +17,7 @@ A mental-math game for kids around 8 years old. Horses parachute down from the s
 
 - Finishing a level unlocks the next one. The pace picks up every 5 horses saved.
 - A wrong answer only resets the streak. A horse in the mud costs one of three hearts, shows the correct result, and its problem comes back later.
+- Missed problems also show up more often in later games, and fade out as they are answered correctly.
 - Horses saved across all games unlock 12 special ones for the stable.
 - Every game is recorded, along with the problems missed most often, so you can see what needs practice.
 
@@ -34,7 +35,7 @@ On an iPad, always play from the icon: Safari and the installed app keep separat
 
 ## Adjust the difficulty
 
-Everything tunable is in [`js/config.js`](js/config.js): fall speed, acceleration, horses on screen, hearts, number ranges, points and stable unlocks. The comments are in Italian.
+Everything tunable is in [`js/config.js`](js/config.js): fall speed, acceleration, horses on screen, hearts, number ranges, how often missed problems return, points and stable unlocks. The comments are in Italian.
 
 The setting that matters most is `secondiCaduta`, the seconds a horse takes to land at the start of a level. Higher is easier.
 

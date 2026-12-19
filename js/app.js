@@ -1,7 +1,7 @@
 // Schermate e animazioni.
 (() => {
   const { CONFIG, Archivio, Disegni, Suoni } = globalThis;
-  const { Partita } = globalThis.Motore;
+  const { Partita, leggiOperazione } = globalThis.Motore;
   const { cavallo, paracadute, ICONE } = Disegni;
   const COMUNI = ['biscotto', 'nuvola', 'carbone', 'macchia', 'miele', 'cannella', 'perla'];
 
@@ -18,10 +18,7 @@
   const numero = (n) => n.toLocaleString('it-IT');
   const cavalli = (n) => (n === 1 ? '1 cavallo' : `${numero(n)} cavalli`);
 
-  function conRisultato(testo) {
-    const [a, segno, b] = testo.split(' ');
-    return `${testo} = ${segno === '+' ? +a + +b : a * b}`;
-  }
+  const conRisultato = (testo) => `${testo} = ${leggiOperazione(testo).risultato}`;
   function mostra(nome, html) {
     document.body.dataset.schermata = nome;
     schermo.className = nome;
@@ -107,7 +104,7 @@
       </div>`);
     const trova = (s) => schermo.querySelector(s);
     g = {
-      id, partita: new Partita({ config: CONFIG, livelloId: id }),
+      id, partita: new Partita({ config: CONFIG, livelloId: id, ripasso: archivio.ripasso }),
       campo: trova('.campo'), cartello: trova('.cartello'), risposta: trova('output'), tastierino: trova('.tastierino'),
       elementi: new Map(), razze: [...COMUNI, ...archivio.cavalliSbloccati().map((c) => c.id).filter((c) => !COMUNI.includes(c))],
       prima: null, pausa: false, colore: 0,
@@ -214,8 +211,8 @@
   }
 
   const riassunto = () => {
-    const { punti, salvati, errori } = g.partita;
-    return { livello: g.id, punti, salvati, errori };
+    const { punti, salvati, errori, ripasso } = g.partita;
+    return { livello: g.id, punti, salvati, errori, ripasso };
   };
 
   function pausa() {
