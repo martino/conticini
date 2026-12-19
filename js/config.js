@@ -1,0 +1,80 @@
+// ============================================================
+//  REGOLAZIONI DEL GIOCO
+//  Questo è l'unico file da toccare per cambiare la difficoltà.
+//  Dopo una modifica basta salvare e ricaricare la pagina.
+// ============================================================
+globalThis.CONFIG = {
+  cuori: 3,
+
+  // La velocità aumenta di un "passo" ogni tot cavalli salvati.
+  cavalliPerPasso: 5,
+
+  // Attesa (in secondi) prima del cavallo successivo quando il cielo è vuoto.
+  pausaTraCavalli: 0.6,
+  // Attesa dopo una caduta, per avere il tempo di leggere il risultato giusto.
+  pausaDopoCaduta: 2,
+  // Un'operazione mancata ritorna dopo questo numero di altri cavalli.
+  ripetiDopo: 3,
+
+  punti: {
+    perCavallo: 10,
+    // Ogni 5 risposte giuste di fila il bonus per cavallo cresce di 5, fino a 15.
+    serieOgni: 5,
+    bonusSerie: 5,
+    bonusMassimo: 15,
+  },
+
+  // Per ogni livello:
+  //   obiettivo      cavalli da salvare per finirlo (null = senza fine)
+  //   secondiCaduta  quanto dura la discesa all'inizio: PIÙ ALTO = PIÙ FACILE
+  //   fattore        a ogni passo la durata si moltiplica per questo numero
+  //                  (0.9 = 10% più veloce; 1 = velocità costante)
+  //   secondiMinimi  la discesa non diventa mai più breve di così
+  //   insieme        quanti cavalli possono scendere insieme a ogni passo
+  //                  (l'ultimo valore vale anche per tutti i passi seguenti)
+  //   operazioni     da quali tipi pescare, vedi sotto
+  livelli: [
+    {
+      id: 1, nome: 'Prime somme', descrizione: 'Somme fino a 20', esempio: '7 + 5',
+      obiettivo: 20, secondiCaduta: 15, fattore: 0.9, secondiMinimi: 8,
+      insieme: [1, 1, 2, 2], operazioni: ['sommeFacili'],
+    },
+    {
+      id: 2, nome: 'Tabelline', descrizione: 'Tutte, da 1 a 10', esempio: '6 × 4',
+      obiettivo: 20, secondiCaduta: 18, fattore: 0.9, secondiMinimi: 9,
+      insieme: [1, 1, 2, 2], operazioni: ['tabelline'],
+    },
+    {
+      id: 3, nome: 'Somme grandi', descrizione: 'Somme fino a 100', esempio: '47 + 38',
+      obiettivo: 20, secondiCaduta: 26, fattore: 0.92, secondiMinimi: 14,
+      insieme: [1, 1, 2, 2], operazioni: ['sommeGrandi'],
+    },
+    {
+      id: 4, nome: 'Gran galoppo', descrizione: 'Somme e tabelline, senza fine', esempio: '+ e ×',
+      obiettivo: null, secondiCaduta: 24, fattore: 0.93, secondiMinimi: 10,
+      insieme: [1, 1, 2, 2, 2, 3], operazioni: ['sommeGrandi', 'tabelline'],
+    },
+  ],
+
+  operazioni: {
+    sommeFacili: { tipo: 'somma', risultatoMin: 4, risultatoMax: 20, addendoMin: 1 },
+    sommeGrandi: { tipo: 'somma', risultatoMin: 21, risultatoMax: 100, addendoMin: 5 },
+    tabelline: { tipo: 'moltiplicazione', min: 1, max: 10 },
+  },
+
+  // Cavalli speciali: "servono" = cavalli salvati in totale, in tutte le partite.
+  scuderia: [
+    { id: 'biscotto', nome: 'Biscotto', razza: 'Baio', servono: 5 },
+    { id: 'nuvola', nome: 'Nuvola', razza: 'Bianco', servono: 15 },
+    { id: 'carbone', nome: 'Carbone', razza: 'Morello', servono: 30 },
+    { id: 'macchia', nome: 'Macchia', razza: 'Pezzato', servono: 50 },
+    { id: 'miele', nome: 'Miele', razza: 'Palomino', servono: 75 },
+    { id: 'cannella', nome: 'Cannella', razza: 'Sauro', servono: 105 },
+    { id: 'perla', nome: 'Perla', razza: 'Grigio pomellato', servono: 140 },
+    { id: 'zigzag', nome: 'Zigzag', razza: 'Zebra in visita', servono: 180 },
+    { id: 'menta', nome: 'Menta', razza: 'Pony delle fate', servono: 225 },
+    { id: 'luna', nome: 'Luna', razza: 'Unicorno', servono: 280 },
+    { id: 'vento', nome: 'Vento', razza: 'Pegaso', servono: 340 },
+    { id: 'aurora', nome: 'Aurora', razza: 'Unicorno alato', servono: 400 },
+  ],
+};
