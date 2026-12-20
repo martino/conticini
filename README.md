@@ -20,10 +20,13 @@ Levels are named after horse gaits.
 - Finishing a level unlocks the next one. The pace picks up every 5 horses saved.
 - A wrong answer only resets the streak. A horse in the mud costs one of three hearts, shows the correct result, and its problem comes back later.
 - Missed problems also show up more often in later games, and fade out as they are answered correctly.
-- Horses saved across all games unlock 12 special ones for the stable.
+- Horses saved across all games build a ranch: 24 goals unlock special horses and things like a fence, a barn and a windmill.
+- The ranch has two screens to swipe between: the ranch itself, where the horses wander around, and the list of goals.
 - Every game is recorded, along with the problems missed most often, so you can see what needs practice.
 
 Scores stay in the browser, on the device. There are no accounts, no tracking and no server.
+
+![The finished ranch, with a barn, a windmill, a pond and twelve horses](docs/ranch.png)
 
 ## Install on a tablet
 
@@ -37,7 +40,7 @@ On an iPad, always play from the icon: Safari and the installed app keep separat
 
 ## Adjust the difficulty
 
-Everything tunable is in [`js/config.js`](js/config.js): fall speed, acceleration, horses on screen, hearts, number ranges, how often missed problems return, points and stable unlocks. The comments are in Italian.
+Everything tunable is in [`js/config.js`](js/config.js): fall speed, acceleration, horses on screen, hearts, number ranges, how often missed problems return, points and ranch goals. The comments are in Italian.
 
 The setting that matters most is `secondiCaduta`, the seconds a horse takes to land at the start of a level. Higher is easier.
 
@@ -61,6 +64,7 @@ npm test
 | `js/archivio.js` | Scores and progress |
 | `js/app.js` | Screens, input and animations |
 | `js/cavalli.js` | SVG horses, parachutes and icons |
+| `js/ranch.js` | Ranch scene: drawings, positions and horse movement |
 | `js/suoni.js` | Synthesized sound effects |
 | `sw.js` | Offline copy; new files must be added to its list |
 

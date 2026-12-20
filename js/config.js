@@ -76,19 +76,32 @@ globalThis.CONFIG = {
     tabelline: { tipo: 'moltiplicazione', min: 1, max: 10 },
   },
 
-  // Cavalli speciali: "servono" = cavalli salvati in totale, in tutte le partite.
-  scuderia: [
+  // Cosa si sblocca nel ranch: "servono" = cavalli salvati in totale, in tutte
+  // le partite. Vanno tenuti in ordine crescente. Chi ha una razza è un cavallo.
+  traguardi: [
     { id: 'biscotto', nome: 'Biscotto', razza: 'Baio', servono: 5 },
+    { id: 'recinto', nome: 'Recinto', servono: 10 },
     { id: 'nuvola', nome: 'Nuvola', razza: 'Bianco', servono: 15 },
+    { id: 'abbeveratoio', nome: 'Abbeveratoio', servono: 22 },
     { id: 'carbone', nome: 'Carbone', razza: 'Morello', servono: 30 },
+    { id: 'scuderia', nome: 'Scuderia', servono: 40 },
     { id: 'macchia', nome: 'Macchia', razza: 'Pezzato', servono: 50 },
+    { id: 'fieno', nome: 'Balle di fieno', servono: 62 },
     { id: 'miele', nome: 'Miele', razza: 'Palomino', servono: 75 },
+    { id: 'melo', nome: 'Melo', servono: 90 },
     { id: 'cannella', nome: 'Cannella', razza: 'Sauro', servono: 105 },
+    { id: 'ostacoli', nome: 'Ostacoli per saltare', servono: 120 },
     { id: 'perla', nome: 'Perla', razza: 'Grigio pomellato', servono: 140 },
+    { id: 'laghetto', nome: 'Laghetto con le papere', servono: 160 },
     { id: 'zigzag', nome: 'Zigzag', razza: 'Zebra in visita', servono: 180 },
+    { id: 'mulino', nome: 'Mulino a vento', servono: 200 },
     { id: 'menta', nome: 'Menta', razza: 'Pony delle fate', servono: 225 },
+    { id: 'giardino', nome: 'Giardino fiorito', servono: 250 },
     { id: 'luna', nome: 'Luna', razza: 'Unicorno', servono: 280 },
+    { id: 'casa', nome: 'Casa del ranch', servono: 310 },
     { id: 'vento', nome: 'Vento', razza: 'Pegaso', servono: 340 },
+    { id: 'carrozza', nome: 'Carrozza', servono: 370 },
     { id: 'aurora', nome: 'Aurora', razza: 'Unicorno alato', servono: 400 },
+    { id: 'arcobaleno', nome: 'Arcobaleno', servono: 450 },
   ],
 };

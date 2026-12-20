@@ -1,6 +1,6 @@
 // Schermate e animazioni.
 (() => {
-  const { CONFIG, Archivio, Disegni, Suoni } = globalThis;
+  const { CONFIG, Archivio, Disegni, Ranch, Suoni } = globalThis;
   const { Partita, leggiOperazione } = globalThis.Motore;
   const { cavallo, paracadute, ICONE } = Disegni;
   const COMUNI = ['biscotto', 'nuvola', 'carbone', 'macchia', 'miele', 'cannella', 'perla'];
@@ -20,19 +20,23 @@
 
   const conRisultato = (testo) => `${testo} = ${leggiOperazione(testo).risultato}`;
   function mostra(nome, html) {
+    clearInterval(passeggiata);
     document.body.dataset.schermata = nome;
     schermo.className = nome;
     schermo.innerHTML = html;
     scrollTo(0, 0);
   }
+  let passeggiata = null; // il movimento dei cavalli nel ranch
+  let novita = []; // traguardi appena raggiunti, da far comparire nel ranch
+
   const tastoAudio = () => `<button class="tondo" data-azione="audio" aria-label="${archivio.audio ? 'Spegni i suoni' : 'Accendi i suoni'}">${archivio.audio ? ICONE.audio : ICONE.muto}</button>`;
   const testata = (titolo) => `<header class="testata"><button class="tondo" data-azione="casa" aria-label="Torna all'inizio">${ICONE.indietro}</button><h1>${titolo}</h1></header>`;
 
   // ---------- Casa ----------
   function casa() {
     const totale = archivio.totaleSalvati;
-    const prossimo = CONFIG.scuderia.find((c) => c.servono > totale);
-    const ultimo = archivio.cavalliSbloccati().at(-1)?.id ?? 'biscotto';
+    const prossimo = CONFIG.traguardi.find((t) => t.servono > totale);
+    const ultimo = archivio.raggiunti().filter((t) => t.razza).at(-1)?.id ?? 'biscotto';
     mostra('casa', `
       <div class="angolo">${tastoAudio()}</div>
       <header class="copertina">
@@ -50,23 +54,65 @@
         </button>`;
       }).join('')}</div>
       <nav>
-        <button class="tasto viola" data-azione="scuderia">La mia scuderia</button>
+        <button class="tasto viola" data-azione="ranch">Il mio ranch</button>
         <button class="tasto chiaro" data-azione="punteggi">I miei punteggi</button>
       </nav>
-      <p class="traguardo">${prossimo ? `Salva ancora <b>${cavalli(prossimo.servono - totale)}</b> per conoscere un nuovo amico` : 'Hai riempito tutta la scuderia!'}</p>
+      <p class="traguardo">${prossimo ? `Salva ancora <b>${cavalli(prossimo.servono - totale)}</b> per una novità nel ranch` : 'Il tuo ranch è completo!'}</p>
       ${archivio.persistente ? '' : '<p class="avviso">Questo browser non permette di salvare i punteggi.</p>'}`);
   }
 
-  // ---------- Scuderia ----------
-  function scuderia() {
+  // ---------- Ranch ----------
+  // Due pagine affiancate da scorrere: il ranch e i traguardi.
+  function ranch() {
     const totale = archivio.totaleSalvati;
-    mostra('scuderia', `${testata('La mia scuderia')}
-      <p class="riassunto">Hai salvato <b>${cavalli(totale)}</b></p>
-      <div class="box-cavalli">${CONFIG.scuderia.map((c) => {
-        const mio = c.servono <= totale;
-        return `<figure class="${mio ? 'mio' : 'mistero'}">${cavallo(c.id)}
-          <figcaption><strong>${mio ? c.nome : '???'}</strong><span>${mio ? c.razza : `Ancora ${cavalli(c.servono - totale)}`}</span></figcaption></figure>`;
-      }).join('')}</div>`);
+    const miei = archivio.raggiunti();
+    const prossimo = CONFIG.traguardi.find((t) => t.servono > totale);
+    const nuovi = novita;
+    novita = [];
+    mostra('ranch', `
+      <header class="testata">
+        <button class="tondo" data-azione="casa" aria-label="Torna all'inizio">${ICONE.indietro}</button>
+        <div class="linguette"><button data-pagina="0">Il ranch</button><button data-pagina="1">I traguardi</button></div>
+      </header>
+      <div class="pagine">
+        <section class="prato" aria-label="Il ranch">${Ranch.scena(miei, nuovi)}
+          ${miei.length ? '' : `<p class="traguardo">Salva ${cavalli(prossimo.servono)} e il tuo ranch comincia!</p>`}
+        </section>
+        <section class="traguardi" aria-label="I traguardi">
+          <p class="riassunto">Hai salvato <b>${cavalli(totale)}</b></p>
+          <div class="passi">${CONFIG.traguardi.map((t) => {
+            const mio = t.servono <= totale;
+            const manca = `Ancora ${cavalli(t.servono - totale)}`;
+            return `<figure class="${mio ? 'mio' : 'mistero'} ${t === prossimo ? 'prossimo' : ''}"><i class="quota">${t.servono}</i>${Ranch.disegno(t)}
+              <figcaption><strong>${mio ? t.nome : '???'}</strong><span>${mio ? t.razza ?? '' : manca}</span></figcaption>
+              ${t === prossimo ? `<progress max="${t.servono}" value="${totale}" aria-label="${manca}"></progress>` : ''}</figure>`;
+          }).join('')}</div>
+        </section>
+      </div>`);
+    const pagine = schermo.querySelector('.pagine');
+    const segna = () => {
+      const attuale = Math.round(pagine.scrollLeft / pagine.clientWidth);
+      schermo.querySelectorAll('[data-pagina]').forEach((b, i) => b.setAttribute('aria-pressed', i === attuale));
+    };
+    pagine.addEventListener('scroll', segna, { passive: true });
+    segna();
+    const traguardi = schermo.querySelector('.traguardi');
+    const meta = schermo.querySelector('.prossimo');
+    if (meta) traguardi.scrollTop = meta.offsetTop - traguardi.offsetTop - traguardi.clientHeight / 2;
+    if (nuovi.length) Suoni.suona('vinta');
+    passeggiata = Ranch.passeggia(schermo.querySelectorAll('[data-cavallo]'));
+  }
+
+  function vaiAllaPagina(i) {
+    const pagine = schermo.querySelector('.pagine');
+    pagine.scrollTo({ left: i * pagine.clientWidth, behavior: 'smooth' });
+  }
+
+  function saluta(abitante) {
+    Suoni.suona('scatto');
+    abitante.classList.remove('saluta');
+    void abitante.offsetWidth; // fa ripartire l'animazione
+    abitante.classList.add('saluta');
   }
 
   // ---------- Punteggi ----------
@@ -106,7 +152,7 @@
     g = {
       id, partita: new Partita({ config: CONFIG, livelloId: id, ripasso: archivio.ripasso }),
       campo: trova('.campo'), cartello: trova('.cartello'), risposta: trova('output'), tastierino: trova('.tastierino'),
-      elementi: new Map(), razze: [...COMUNI, ...archivio.cavalliSbloccati().map((c) => c.id).filter((c) => !COMUNI.includes(c))],
+      elementi: new Map(), razze: [...COMUNI, ...archivio.raggiunti().filter((t) => t.razza && !COMUNI.includes(t.id)).map((t) => t.id)],
       prima: null, pausa: false, colore: 0,
     };
     aggiorna();
@@ -256,6 +302,7 @@
     const i = CONFIG.livelli.findIndex((l) => l.id === r.livello);
     const prossimo = esito === 'vinta' ? CONFIG.livelli[i + 1] : null;
     const titolo = esito === 'vinta' ? 'Livello finito!' : r.salvati >= 10 ? 'Che bella partita!' : r.salvati ? 'Brava, continua così!' : 'Ci riproviamo?';
+    novita.push(...nuovi.map((t) => t.id));
     const errori = Object.keys(r.errori).slice(0, 6);
     mostra('fine', `
       <div class="foglio">
@@ -263,10 +310,11 @@
         ${record && r.punti ? '<p class="nastro">Nuovo record!</p>' : ''}
         <p class="totale"><b>${numero(r.punti)}</b> punti</p>
         <p>Hai salvato <b>${cavalli(r.salvati)}</b>${prossimo ? ` e aperto il livello <b>${prossimo.nome}</b>` : ''}</p>
-        ${nuovi.length ? `<div class="nuovi"><h2>${nuovi.length === 1 ? 'Un nuovo amico' : 'Nuovi amici'} in scuderia</h2><div>${nuovi.map((c) => `<figure>${cavallo(c.id)}<figcaption><strong>${c.nome}</strong><span>${c.razza}</span></figcaption></figure>`).join('')}</div></div>` : ''}
+        ${nuovi.length ? `<div class="nuovi"><h2>Novità nel ranch</h2><div>${nuovi.map((t) => `<figure>${Ranch.disegno(t)}<figcaption><strong>${t.nome}</strong><span>${t.razza ?? ''}</span></figcaption></figure>`).join('')}</div></div>` : ''}
         ${errori.length ? `<div><h2>Da ricordare</h2><ul class="ripasso">${errori.map((t) => `<li><b>${conRisultato(t)}</b></li>`).join('')}</ul></div>` : ''}
         <div class="scelte">
           ${prossimo ? `<button class="tasto verde" data-livello="${prossimo.id}">Prossimo livello</button>` : ''}
+          ${nuovi.length ? '<button class="tasto viola" data-azione="ranch">Vai al ranch</button>' : ''}
           <button class="tasto ${prossimo ? 'chiaro' : 'verde'}" data-livello="${r.livello}">Gioca ancora</button>
           <button class="tasto chiaro" data-azione="casa">Torna all'inizio</button>
         </div>
@@ -275,7 +323,7 @@
 
   // ---------- Comandi ----------
   const AZIONI = {
-    casa, scuderia, punteggi, pausa, abbandona, continua: riprendi,
+    casa, ranch, punteggi, pausa, abbandona, continua: riprendi,
     audio() {
       archivio.audio = !archivio.audio;
       Suoni.imposta(archivio.audio);
@@ -287,6 +335,12 @@
     const b = e.target.closest('[data-azione],[data-livello]');
     if (!b) return;
     if (b.dataset.livello) { Suoni.suona('tasto'); gioca(Number(b.dataset.livello)); } else AZIONI[b.dataset.azione]();
+  });
+  document.addEventListener('click', (e) => {
+    const abitante = e.target.closest('[data-cavallo]');
+    if (abitante) saluta(abitante);
+    const linguetta = e.target.closest('[data-pagina]');
+    if (linguetta) vaiAllaPagina(Number(linguetta.dataset.pagina));
   });
   // Sul tastierino si reagisce al tocco, senza aspettare che il dito si alzi.
   document.addEventListener('pointerdown', (e) => {
@@ -300,6 +354,14 @@
     if (e.key === 'Escape') { e.preventDefault(); pausa(); }
   });
   dialogo.addEventListener('close', () => { if (g?.pausa) riprendi(); });
+  // Ruotando il tablet le cose del ranch cambiano posto.
+  matchMedia('(orientation: portrait)').addEventListener('change', () => {
+    if (document.body.dataset.schermata !== 'ranch') return;
+    const pagina = schermo.querySelector('[data-pagina="1"]').getAttribute('aria-pressed') === 'true' ? 1 : 0;
+    ranch();
+    const pagine = schermo.querySelector('.pagine');
+    pagine.scrollLeft = pagina * pagine.clientWidth;
+  });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pausa(); });
 
   // Copia offline (non disponibile aprendo il file con un doppio clic).

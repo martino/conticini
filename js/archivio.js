@@ -51,8 +51,8 @@
       return this.partite.some((p) => p.livello === precedente && p.esito === 'vinta');
     }
 
-    cavalliSbloccati() {
-      return this.config.scuderia.filter((c) => c.servono <= this.totaleSalvati);
+    raggiunti() {
+      return this.config.traguardi.filter((t) => t.servono <= this.totaleSalvati);
     }
 
     salvaInCorso({ livello, punti, salvati, errori, ripasso }) {
@@ -61,7 +61,7 @@
     }
 
     registra({ livello, punti, salvati, esito, errori, ripasso }) {
-      const prima = this.cavalliSbloccati();
+      const prima = this.raggiunti();
       const record = punti > this.record(livello);
       this.partite.push({ data: new Date().toISOString(), livello, punti, salvati, esito });
       for (const [testo, n] of Object.entries(errori)) {
@@ -70,7 +70,7 @@
       if (ripasso) this.dati.ripasso = ripasso;
       this.dati.inCorso = null;
       this.#scrivi();
-      return { record, nuovi: this.cavalliSbloccati().filter((c) => !prima.includes(c)) };
+      return { record, nuovi: this.raggiunti().filter((t) => !prima.includes(t)) };
     }
 
     daRipassare(quante) {

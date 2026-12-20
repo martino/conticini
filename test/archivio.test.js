@@ -23,10 +23,10 @@ test('solo una vittoria sblocca il livello successivo', () => {
   a.registra(partita({ esito: 'vinta', salvati: 20 })); assert.ok(a.sbloccato(2)); assert.ok(!a.sbloccato(3));
 });
 
-test('registra dice se è record e quali cavalli speciali sono nuovi', () => {
+test('registra dice se è record e quali traguardi sono nuovi', () => {
   const a = new Archivio(memoria(), C);
   const uno = a.registra(partita({ salvati: 16 }));
-  assert.deepEqual(uno.nuovi.map((c) => c.id), ['biscotto', 'nuvola']); assert.ok(uno.record);
+  assert.deepEqual(uno.nuovi.map((c) => c.id), ['biscotto', 'recinto', 'nuvola']); assert.ok(uno.record);
   const due = a.registra(partita({ salvati: 1, punti: 10 }));
   assert.deepEqual(due.nuovi, []); assert.ok(!due.record);
 });

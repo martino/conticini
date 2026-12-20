@@ -32,5 +32,15 @@ _Avoid_: combo
 **Ripasso**:
 I conti sbagliati che tornano più spesso nelle partite seguenti, finché non vengono imparati.
 
+**Ranch**:
+Il luogo che si costruisce giocando, dove vivono i cavalli speciali.
+
+**Traguardo**:
+Un numero di cavalli salvati, in tutte le partite, che sblocca un cavallo speciale o un pezzo di ranch.
+_Avoid_: premio, step
+
+**Pezzo di ranch**:
+Un oggetto o un edificio del ranch: recinto, mulino, laghetto...
+
 **Scuderia**:
-La collezione di cavalli speciali, sbloccati in base ai cavalli salvati in tutte le partite.
+Uno dei pezzi di ranch. Non è la collezione dei cavalli, che è il ranch.
