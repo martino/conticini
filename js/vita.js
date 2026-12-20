@@ -4,12 +4,15 @@
   const RAGGIO = 7; // quanto si allontana un cavallo dal suo posto
   const SOGLIA = 5; // quanto prima e dopo il recinto si raddrizza per passare
 
-  // Risponde uno dei tre cavalli liberi più vicini: presto, ma non sempre lo stesso.
-  function scegli(cavalli, meta, caso = Math.random()) {
+  // Si va a turno: risponde il cavallo libero fermo da più tempo, a parità il più vicino.
+  function scegli(cavalli, meta) {
     const distanza = (c) => Math.hypot(c.x - meta.x, c.y - meta.y);
-    const vicini = cavalli.filter((c) => !c.occupato).sort((a, b) => distanza(a) - distanza(b)).slice(0, 3);
-    return vicini[Math.floor(caso * vicini.length)];
+    return cavalli.filter((c) => !c.occupato).sort((a, b) => a.turno - b.turno || distanza(a) - distanza(b))[0];
   }
+
+  // I turni valgono anche uscendo dal ranch e rientrando, finché il gioco è aperto.
+  const turni = new Map();
+  let ultimoTurno = 0;
 
   // La strada da un punto all'altro, passando dall'apertura del recinto se serve.
   function tappe(da, a, conRecinto) {
@@ -163,7 +166,7 @@
 
     const cavalli = [...prato.querySelectorAll('[data-cavallo]')].map((el) => {
       const casa = { x: numero(el, '--x'), y: numero(el, '--y') };
-      return { el, casa, ...casa, fino: Date.now() + Math.random() * 3000 };
+      return { el, casa, ...casa, turno: turni.get(el.dataset.cavallo) ?? 0, fino: Date.now() + Math.random() * 3000 };
     });
 
     function sposta(el, { x, y }, secondi) {
@@ -324,6 +327,8 @@
       if (!c) return;
       occupati.add(id);
       c.occupato = true;
+      c.turno = ++ultimoTurno;
+      turni.set(c.el.dataset.cavallo, c.turno);
       c.el.classList.remove('cammina', 'bruca');
       await SCENETTE[id](scena(c, el, x));
       occupati.delete(id);

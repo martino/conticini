@@ -8,16 +8,30 @@ test('ogni pezzo di ranch ha la sua scenetta', () => {
   assert.deepEqual(Object.keys(Vita.SCENETTE).sort(), pezzi.sort());
 });
 
-test('risponde uno dei cavalli liberi più vicini', () => {
-  const cavalli = [5, 90, 20, 10, 30].map((x) => ({ x, y: 70 }));
-  const scelti = [0, 0.4, 0.99].map((caso) => Vita.scegli(cavalli, { x: 0, y: 70 }, caso).x);
-  assert.deepEqual(scelti, [5, 10, 20]);
-  cavalli[0].occupato = true;
-  assert.equal(Vita.scegli(cavalli, { x: 0, y: 70 }, 0).x, 10);
+test('i cavalli rispondono a turno: prima di rivedere lo stesso passano tutti', () => {
+  const cavalli = [5, 90, 20, 10].map((x) => ({ x, y: 70, turno: 0 }));
+  const giro = (da) => cavalli.map((_, i) => {
+    const c = Vita.scegli(cavalli, { x: 0, y: 70 });
+    c.turno = da + i;
+    return c.x;
+  });
+  assert.deepEqual(giro(1), [5, 10, 20, 90]); // chi non è mai andato: prima i vicini
+  assert.deepEqual(giro(5), [5, 10, 20, 90]);
 });
 
-test('se sono tutti occupati non risponde nessuno', () => {
-  assert.equal(Vita.scegli([{ x: 5, y: 70, occupato: true }], { x: 0, y: 70 }, 0), undefined);
+test('un cavallo appena arrivato va per primo, ma una volta sola', () => {
+  const cavalli = [{ x: 5, y: 70, turno: 8 }, { x: 10, y: 70, turno: 9 }, { x: 90, y: 70, turno: 0 }];
+  const nuovo = Vita.scegli(cavalli, { x: 0, y: 70 });
+  assert.equal(nuovo.x, 90);
+  nuovo.turno = 10;
+  assert.equal(Vita.scegli(cavalli, { x: 0, y: 70 }).x, 5);
+});
+
+test('chi è occupato salta il turno, e se lo sono tutti non risponde nessuno', () => {
+  const cavalli = [{ x: 5, y: 70, turno: 1, occupato: true }, { x: 90, y: 70, turno: 2 }];
+  assert.equal(Vita.scegli(cavalli, { x: 0, y: 70 }).x, 90);
+  cavalli[1].occupato = true;
+  assert.equal(Vita.scegli(cavalli, { x: 0, y: 70 }), undefined);
 });
 
 test('per passare dall’altra parte del recinto il cavallo usa l’apertura', () => {
