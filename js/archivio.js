@@ -1,7 +1,7 @@
 // Punteggi e progressi, salvati sul dispositivo.
 (() => {
   const CHIAVE = 'conticini.v1';
-  const vuoto = () => ({ partite: [], errori: {}, ripasso: {}, audio: true, inCorso: null });
+  const vuoto = () => ({ partite: [], errori: {}, ripasso: {}, audio: true, inCorso: null, ranchDa: 0 });
 
   globalThis.Archivio = class Archivio {
     constructor(memoria, config) {
@@ -15,6 +15,11 @@
           this.dati = { ...vuoto(), ...letti };
           // Salvataggi nati prima del ripasso: si parte dagli errori già fatti.
           if (!letti.ripasso) this.dati.ripasso = this.#dagliErrori();
+          // Nati prima del ranch: i cavalli restano, i pezzi si guadagnano da qui in poi.
+          if (letti.ranchDa === undefined) {
+            this.dati.ranchDa = this.totaleSalvati;
+            this.#scrivi();
+          }
         }
       } catch { /* dati illeggibili: si riparte da zero */ }
       // Una partita rimasta in corso vuol dire che la pagina è stata chiusa.
@@ -51,9 +56,16 @@
       return this.partite.some((p) => p.livello === precedente && p.esito === 'vinta');
     }
 
-    raggiunti() {
-      return this.config.traguardi.filter((t) => t.servono <= this.totaleSalvati);
+    // Le quote di questa giocatrice, in ordine: i pezzi di ranch (senza razza)
+    // si contano dai cavalli salvati dopo `ranchDa`.
+    get traguardi() {
+      return this.config.traguardi
+        .map((t) => (t.razza ? t : { ...t, servono: t.servono + this.dati.ranchDa }))
+        .sort((a, b) => a.servono - b.servono);
     }
+
+    raggiunti() { return this.traguardi.filter((t) => t.servono <= this.totaleSalvati); }
+    get prossimo() { return this.traguardi.find((t) => t.servono > this.totaleSalvati); }
 
     salvaInCorso({ livello, punti, salvati, errori, ripasso }) {
       this.dati.inCorso = { livello, punti, salvati, errori, ripasso };
@@ -61,7 +73,7 @@
     }
 
     registra({ livello, punti, salvati, esito, errori, ripasso }) {
-      const prima = this.raggiunti();
+      const prima = this.totaleSalvati;
       const record = punti > this.record(livello);
       this.partite.push({ data: new Date().toISOString(), livello, punti, salvati, esito });
       for (const [testo, n] of Object.entries(errori)) {
@@ -70,7 +82,7 @@
       if (ripasso) this.dati.ripasso = ripasso;
       this.dati.inCorso = null;
       this.#scrivi();
-      return { record, nuovi: this.raggiunti().filter((t) => !prima.includes(t)) };
+      return { record, nuovi: this.raggiunti().filter((t) => t.servono > prima) };
     }
 
     daRipassare(quante) {

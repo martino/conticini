@@ -78,6 +78,7 @@ globalThis.CONFIG = {
 
   // Cosa si sblocca nel ranch: "servono" = cavalli salvati in totale, in tutte
   // le partite. Vanno tenuti in ordine crescente. Chi ha una razza è un cavallo.
+  // Per chi giocava prima del ranch, gli altri si contano da quando è arrivato.
   traguardi: [
     { id: 'biscotto', nome: 'Biscotto', razza: 'Baio', servono: 5 },
     { id: 'recinto', nome: 'Recinto', servono: 10 },

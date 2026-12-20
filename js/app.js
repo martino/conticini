@@ -35,7 +35,7 @@
   // ---------- Casa ----------
   function casa() {
     const totale = archivio.totaleSalvati;
-    const prossimo = CONFIG.traguardi.find((t) => t.servono > totale);
+    const { prossimo } = archivio;
     const ultimo = archivio.raggiunti().filter((t) => t.razza).at(-1)?.id ?? 'biscotto';
     mostra('casa', `
       <div class="angolo">${tastoAudio()}</div>
@@ -66,7 +66,7 @@
   function ranch() {
     const totale = archivio.totaleSalvati;
     const miei = archivio.raggiunti();
-    const prossimo = CONFIG.traguardi.find((t) => t.servono > totale);
+    const { prossimo } = archivio;
     const nuovi = novita;
     novita = [];
     mostra('ranch', `
@@ -80,12 +80,12 @@
         </section>
         <section class="traguardi" aria-label="I traguardi">
           <p class="riassunto">Hai salvato <b>${cavalli(totale)}</b></p>
-          <div class="passi">${CONFIG.traguardi.map((t) => {
+          <div class="passi">${archivio.traguardi.map((t) => {
             const mio = t.servono <= totale;
             const manca = `Ancora ${cavalli(t.servono - totale)}`;
-            return `<figure class="${mio ? 'mio' : 'mistero'} ${t === prossimo ? 'prossimo' : ''}"><i class="quota">${t.servono}</i>${Ranch.disegno(t)}
+            return `<figure class="${mio ? 'mio' : 'mistero'} ${t.id === prossimo?.id ? 'prossimo' : ''}"><i class="quota">${t.servono}</i>${Ranch.disegno(t)}
               <figcaption><strong>${mio ? t.nome : '???'}</strong><span>${mio ? t.razza ?? '' : manca}</span></figcaption>
-              ${t === prossimo ? `<progress max="${t.servono}" value="${totale}" aria-label="${manca}"></progress>` : ''}</figure>`;
+              ${t.id === prossimo?.id ? `<progress max="${t.servono}" value="${totale}" aria-label="${manca}"></progress>` : ''}</figure>`;
           }).join('')}</div>
         </section>
       </div>`);

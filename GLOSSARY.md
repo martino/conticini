@@ -40,7 +40,7 @@ Un numero di cavalli salvati, in tutte le partite, che sblocca un cavallo specia
 _Avoid_: premio, step
 
 **Pezzo di ranch**:
-Un oggetto o un edificio del ranch: recinto, mulino, laghetto...
+Un oggetto o un edificio del ranch: recinto, mulino, laghetto... Va sempre guadagnato: i cavalli salvati prima che esistesse il ranch non contano.
 
 **Scuderia**:
 Uno dei pezzi di ranch. Non è la collezione dei cavalli, che è il ranch.
