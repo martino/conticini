@@ -39,10 +39,10 @@
       && risultato >= regola.risultatoMin && risultato <= regola.risultatoMax;
   }
 
-  function parametriPasso(livello, passo) {
+  function parametriScatto(livello, scatto) {
     return {
-      secondi: Math.max(livello.secondiMinimi, livello.secondiCaduta * livello.fattore ** passo),
-      insieme: livello.insieme[Math.min(passo, livello.insieme.length - 1)],
+      secondi: Math.max(livello.secondiMinimi, livello.secondiCaduta * livello.fattore ** scatto),
+      insieme: livello.insieme[Math.min(scatto, livello.insieme.length - 1)],
     };
   }
 
@@ -69,7 +69,7 @@
       this.prossimoId = 1;
     }
 
-    get passo() { return Math.floor(this.salvati / this.config.cavalliPerPasso); }
+    get scatto() { return Math.floor(this.salvati / this.config.cavalliPerScatto); }
 
     avanza(dt) {
       if (this.finita) return [];
@@ -112,7 +112,7 @@
 
     #salva(cavallo) {
       const { punti: p } = this.config;
-      const passoPrima = this.passo;
+      const scattoPrima = this.scatto;
       this.attivi = this.attivi.filter((a) => a !== cavallo);
       this.salvati += 1;
       this.serie += 1;
@@ -124,8 +124,8 @@
       const eventi = [{ tipo: 'salvato', cavallo, guadagno }];
       if (this.livello.obiettivo && this.salvati >= this.livello.obiettivo) {
         eventi.push(this.#finisci('vinta'));
-      } else if (this.passo > passoPrima) {
-        eventi.push({ tipo: 'passo' });
+      } else if (this.scatto > scattoPrima) {
+        eventi.push({ tipo: 'scatto' });
       }
       return eventi;
     }
@@ -169,7 +169,7 @@
 
     #servePosto() {
       if (this.attesa > 0) return false;
-      const { insieme } = parametriPasso(this.livello, this.passo);
+      const { insieme } = parametriScatto(this.livello, this.scatto);
       if (this.attivi.length >= insieme) return false;
       const { obiettivo } = this.livello;
       return !obiettivo || this.salvati + this.attivi.length < obiettivo;
@@ -178,7 +178,7 @@
     #nuovoCavallo() {
       const op = this.#scegliOperazione();
       if (!op) return null;
-      const { secondi, insieme } = parametriPasso(this.livello, this.passo);
+      const { secondi, insieme } = parametriScatto(this.livello, this.scatto);
       const occupate = this.attivi.map((a) => a.corsia);
       const libere = CORSIE.filter((c) => !occupate.includes(c));
       const diverse = libere.filter((c) => c !== this.ultimaCorsia);
@@ -236,5 +236,5 @@
     }
   }
 
-  globalThis.Motore = { Partita, generaOperazione, leggiOperazione, parametriPasso };
+  globalThis.Motore = { Partita, generaOperazione, leggiOperazione, parametriScatto };
 })();

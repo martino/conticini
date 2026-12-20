@@ -152,7 +152,7 @@
         void g.tastierino.offsetWidth; // fa ripartire l'animazione
         g.tastierino.classList.add('no');
       }
-      if (e.tipo === 'passo') { Suoni.suona('passo'); annuncia('Più veloce!'); }
+      if (e.tipo === 'scatto') { Suoni.suona('scatto'); annuncia('Più veloce!'); }
       if (e.tipo === 'fine') concludi(e.esito);
     }
     if (eventi.length && g) {
@@ -279,7 +279,7 @@
     audio() {
       archivio.audio = !archivio.audio;
       Suoni.imposta(archivio.audio);
-      Suoni.suona('passo');
+      Suoni.suona('scatto');
       casa();
     },
   };

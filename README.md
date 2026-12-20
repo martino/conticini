@@ -8,12 +8,14 @@ A mental-math game for kids around 8 years old. Horses parachute down from the s
 
 ## How it works
 
+Levels are named after horse gaits.
+
 | Level | Problems | Ends after |
 | --- | --- | --- |
-| Prime somme | Sums up to 20 | 20 horses |
-| Tabelline | Times tables, 1 to 10 | 20 horses |
-| Numeri grandi | Sums and subtractions up to 100 | 20 horses |
-| Gran galoppo | Sums, subtractions and times tables mixed | Never |
+| Passo (walk) | Sums and subtractions up to 20 | 20 horses |
+| Trotto (trot) | Times tables, 1 to 10 | 20 horses |
+| Galoppo (canter) | Sums and subtractions up to 100 | 20 horses |
+| Gran galoppo (gallop) | Sums, subtractions and times tables mixed | Never |
 
 - Finishing a level unlocks the next one. The pace picks up every 5 horses saved.
 - A wrong answer only resets the streak. A horse in the mud costs one of three hearts, shows the correct result, and its problem comes back later.

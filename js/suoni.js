@@ -28,7 +28,7 @@
     },
     sbagliato: () => nota(200, 0, 0.18, { fino: 130 }),
     caduto: () => { nota(600, 0, 0.35, { fino: 110 }); nota(90, 0.33, 0.2, { tipo: 'sawtooth', volume: 0.1, fino: 45 }); },
-    passo: () => [660, 880, 1100].forEach((f, i) => nota(f, i * 0.08, 0.12, { volume: 0.1 })),
+    scatto: () => [660, 880, 1100].forEach((f, i) => nota(f, i * 0.08, 0.12, { volume: 0.1 })),
     vinta: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => nota(f, i * 0.13, 0.3)),
     persa: () => [440, 392, 349, 330].forEach((f, i) => nota(f, i * 0.2, 0.3, { volume: 0.1 })),
   };

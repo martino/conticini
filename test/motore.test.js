@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 require('../js/config.js');
 require('../js/motore.js');
-const { Partita, generaOperazione, parametriPasso } = globalThis.Motore;
+const { Partita, generaOperazione, parametriScatto } = globalThis.Motore;
 const C = globalThis.CONFIG;
 
 const nuova = (id = 1, config = C) => new Partita({ config, livelloId: id });
@@ -47,13 +47,13 @@ test('il mix contiene somme, sottrazioni e moltiplicazioni', () => {
   assert.deepEqual([...segni].sort(), ['+', '×', '−']);
 });
 
-test('la velocità cresce a ogni passo e si ferma al minimo', () => {
+test('la velocità cresce a ogni scatto e si ferma al minimo', () => {
   const l = C.livelli[3];
-  assert.equal(parametriPasso(l, 0).secondi, 24);
-  assert.ok(parametriPasso(l, 1).secondi < 24);
-  assert.equal(parametriPasso(l, 500).secondi, l.secondiMinimi);
-  assert.equal(parametriPasso(l, 0).insieme, 1);
-  assert.equal(parametriPasso(l, 500).insieme, 3);
+  assert.equal(parametriScatto(l, 0).secondi, 24);
+  assert.ok(parametriScatto(l, 1).secondi < 24);
+  assert.equal(parametriScatto(l, 500).secondi, l.secondiMinimi);
+  assert.equal(parametriScatto(l, 0).insieme, 1);
+  assert.equal(parametriScatto(l, 500).insieme, 3);
 });
 
 test('la risposta giusta salva il cavallo, dà punti e svuota il tastierino', () => {
@@ -80,8 +80,9 @@ test('la risposta sbagliata azzera la serie ma non toglie cuori', () => {
 });
 
 test('conferma valuta anche una risposta troppo corta; cancella toglie una cifra', () => {
-  const p = nuova(3); const c = aspettaCavallo(p);
-  const cifra = String(c.op.risultato)[0];
+  // Serve un risultato di almeno due cifre, per poter scrivere solo la prima.
+  let p; do p = nuova(3); while (aspettaCavallo(p).op.risultato < 10);
+  const cifra = String(p.attivi[0].op.risultato)[0];
   p.cifra(cifra); assert.equal(p.scritto, cifra);
   p.cancella(); assert.equal(p.scritto, '');
   assert.deepEqual(p.conferma(), []);
@@ -184,23 +185,36 @@ test('anche con il ripasso un conto non si ripete subito', () => {
 });
 
 // ---------- Sottrazioni ----------
-test('le sottrazioni restano entro 100 e non vanno mai sotto zero', () => {
-  const r = C.operazioni.sottrazioni;
+test('le sottrazioni restano nei limiti e non vanno mai sotto zero', () => {
+  const facili = C.operazioni.sottrazioniFacili; const grandi = C.operazioni.sottrazioniGrandi;
   for (let i = 0; i < 5000; i++) {
-    const o = generaOperazione(r);
+    const f = generaOperazione(facili);
+    assert.equal(f.a - f.b, f.risultato);
+    assert.ok(f.a <= 20 && f.b >= 1 && f.risultato >= 1, f.testo);
+    const o = generaOperazione(grandi);
     assert.equal(o.segno, '−'); assert.equal(o.a - o.b, o.risultato);
     assert.ok(o.a >= 21 && o.a <= 100 && o.b >= 5 && o.risultato >= 1, o.testo);
   }
 });
 
-test('il terzo livello mescola somme e sottrazioni', () => {
-  const p = nuova(3); const segni = new Set();
-  while (!p.finita) { segni.add(aspettaCavallo(p).op.segno); salvaUno(p); }
-  assert.deepEqual([...segni].sort(), ['+', '−']);
+test('Passo e Galoppo mescolano somme e sottrazioni', () => {
+  for (const id of [1, 3]) {
+    const segni = new Set();
+    // Tre partite: in una sola potrebbe, per puro caso, uscire un segno solo.
+    for (let i = 0; i < 3; i++) {
+      const p = nuova(id);
+      while (!p.finita) { segni.add(aspettaCavallo(p).op.segno); salvaUno(p); }
+    }
+    assert.deepEqual([...segni].sort(), ['+', '−']);
+  }
 });
 
 test('una sottrazione sbagliata si può ripassare', () => {
   assert.equal(globalThis.Motore.leggiOperazione('82 − 35').risultato, 47);
   assert.ok(contiUsciti(conRipasso(3, { '82 − 35': 6 }), 15).includes('82 − 35'));
   assert.ok(!contiUsciti(conRipasso(1, { '82 − 35': 6 }), 15).includes('82 − 35'));
+});
+
+test('i livelli hanno i nomi delle andature', () => {
+  assert.deepEqual(C.livelli.map((l) => l.nome), ['Passo', 'Trotto', 'Galoppo', 'Gran galoppo']);
 });

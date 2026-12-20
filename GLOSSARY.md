@@ -15,8 +15,12 @@ _Avoid_: domanda, problema
 **Livello**:
 Un tipo di operazioni con la sua velocità. I primi tre finiscono a un numero fissato di cavalli salvati, l'ultimo è senza fine.
 
-**Passo**:
-Uno scatto di velocità dentro un livello, ogni tot cavalli salvati.
+**Andatura**:
+Il nome di un livello, dal più lento al più veloce: Passo, Trotto, Galoppo, Gran galoppo.
+
+**Scatto**:
+Un aumento di velocità dentro un livello, ogni tot cavalli salvati.
+_Avoid_: passo (è il primo livello)
 
 **Partita**:
 Un singolo tentativo di un livello, dall'inizio alla fine (vinta, persa o interrotta). È ciò che finisce nello storico.

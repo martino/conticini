@@ -6,8 +6,8 @@
 globalThis.CONFIG = {
   cuori: 3,
 
-  // La velocità aumenta di un "passo" ogni tot cavalli salvati.
-  cavalliPerPasso: 5,
+  // La velocità aumenta di uno "scatto" ogni tot cavalli salvati.
+  cavalliPerScatto: 5,
 
   // Attesa (in secondi) prima del cavallo successivo quando il cielo è vuoto.
   pausaTraCavalli: 0.6,
@@ -38,32 +38,32 @@ globalThis.CONFIG = {
   // Per ogni livello:
   //   obiettivo      cavalli da salvare per finirlo (null = senza fine)
   //   secondiCaduta  quanto dura la discesa all'inizio: PIÙ ALTO = PIÙ FACILE
-  //   fattore        a ogni passo la durata si moltiplica per questo numero
+  //   fattore        a ogni scatto la durata si moltiplica per questo numero
   //                  (0.9 = 10% più veloce; 1 = velocità costante)
   //   secondiMinimi  la discesa non diventa mai più breve di così
-  //   insieme        quanti cavalli possono scendere insieme a ogni passo
+  //   insieme        quanti cavalli possono scendere insieme a ogni scatto
   //                  (l'ultimo valore vale anche per tutti i passi seguenti)
   //   operazioni     da quali tipi pescare, vedi sotto
   livelli: [
     {
-      id: 1, nome: 'Prime somme', descrizione: 'Somme fino a 20', esempio: '7 + 5',
+      id: 1, nome: 'Passo', descrizione: 'Più e meno fino a 20', esempio: '7 + 5',
       obiettivo: 20, secondiCaduta: 15, fattore: 0.9, secondiMinimi: 8,
-      insieme: [1, 1, 2, 2], operazioni: ['sommeFacili'],
+      insieme: [1, 1, 2, 2], operazioni: ['sommeFacili', 'sottrazioniFacili'],
     },
     {
-      id: 2, nome: 'Tabelline', descrizione: 'Tutte, da 1 a 10', esempio: '6 × 4',
+      id: 2, nome: 'Trotto', descrizione: 'Tabelline da 1 a 10', esempio: '6 × 4',
       obiettivo: 20, secondiCaduta: 18, fattore: 0.9, secondiMinimi: 9,
       insieme: [1, 1, 2, 2], operazioni: ['tabelline'],
     },
     {
-      id: 3, nome: 'Numeri grandi', descrizione: 'Più e meno fino a 100', esempio: '82 − 35',
+      id: 3, nome: 'Galoppo', descrizione: 'Più e meno fino a 100', esempio: '82 − 35',
       obiettivo: 20, secondiCaduta: 26, fattore: 0.92, secondiMinimi: 14,
-      insieme: [1, 1, 2, 2], operazioni: ['sommeGrandi', 'sottrazioni'],
+      insieme: [1, 1, 2, 2], operazioni: ['sommeGrandi', 'sottrazioniGrandi'],
     },
     {
       id: 4, nome: 'Gran galoppo', descrizione: 'Tutti i conti, senza fine', esempio: '+ − ×',
       obiettivo: null, secondiCaduta: 24, fattore: 0.93, secondiMinimi: 10,
-      insieme: [1, 1, 2, 2, 2, 3], operazioni: ['sommeGrandi', 'sottrazioni', 'tabelline'],
+      insieme: [1, 1, 2, 2, 2, 3], operazioni: ['sommeGrandi', 'sottrazioniGrandi', 'tabelline'],
     },
   ],
 
@@ -71,7 +71,8 @@ globalThis.CONFIG = {
     sommeFacili: { tipo: 'somma', risultatoMin: 4, risultatoMax: 20, addendoMin: 1 },
     sommeGrandi: { tipo: 'somma', risultatoMin: 21, risultatoMax: 100, addendoMin: 5 },
     // a − b: il primo numero va da primoMin a primoMax, si toglie almeno toltoMin.
-    sottrazioni: { tipo: 'sottrazione', primoMin: 21, primoMax: 100, toltoMin: 5, risultatoMin: 1 },
+    sottrazioniFacili: { tipo: 'sottrazione', primoMin: 5, primoMax: 20, toltoMin: 1, risultatoMin: 1 },
+    sottrazioniGrandi: { tipo: 'sottrazione', primoMin: 21, primoMax: 100, toltoMin: 5, risultatoMin: 1 },
     tabelline: { tipo: 'moltiplicazione', min: 1, max: 10 },
   },
 
