@@ -20,13 +20,14 @@
 
   const conRisultato = (testo) => `${testo} = ${leggiOperazione(testo).risultato}`;
   function mostra(nome, html) {
-    clearInterval(passeggiata);
+    vita?.ferma();
+    vita = null;
     document.body.dataset.schermata = nome;
     schermo.className = nome;
     schermo.innerHTML = html;
     scrollTo(0, 0);
   }
-  let passeggiata = null; // il movimento dei cavalli nel ranch
+  let vita = null; // i movimenti nel ranch
   let novita = []; // traguardi appena raggiunti, da far comparire nel ranch
 
   const tastoAudio = () => `<button class="tondo" data-azione="audio" aria-label="${archivio.audio ? 'Spegni i suoni' : 'Accendi i suoni'}">${archivio.audio ? ICONE.audio : ICONE.muto}</button>`;
@@ -100,7 +101,7 @@
     const meta = schermo.querySelector('.prossimo');
     if (meta) traguardi.scrollTop = meta.offsetTop - traguardi.offsetTop - traguardi.clientHeight / 2;
     if (nuovi.length) Suoni.suona('vinta');
-    passeggiata = Ranch.passeggia(schermo.querySelectorAll('[data-cavallo]'));
+    vita = Vita.anima(schermo.querySelector('.prato'));
   }
 
   function vaiAllaPagina(i) {
@@ -113,6 +114,7 @@
     abitante.classList.remove('saluta');
     void abitante.offsetWidth; // fa ripartire l'animazione
     abitante.classList.add('saluta');
+    abitante.querySelector('.targhetta').addEventListener('animationend', () => abitante.classList.remove('saluta'), { once: true });
   }
 
   // ---------- Punteggi ----------
@@ -339,6 +341,8 @@
   document.addEventListener('click', (e) => {
     const abitante = e.target.closest('[data-cavallo]');
     if (abitante) saluta(abitante);
+    const oggetto = e.target.closest('[data-oggetto]');
+    if (oggetto) vita.chiama(oggetto, e.clientX);
     const linguetta = e.target.closest('[data-pagina]');
     if (linguetta) vaiAllaPagina(Number(linguetta.dataset.pagina));
   });

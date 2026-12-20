@@ -3,7 +3,8 @@
 const CACHE = 'conticini';
 const FILE = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
-  'js/config.js', 'js/motore.js', 'js/archivio.js', 'js/cavalli.js', 'js/ranch.js', 'js/suoni.js', 'js/app.js',
+  'js/config.js', 'js/motore.js', 'js/archivio.js', 'js/cavalli.js', 'js/ranch.js', 'js/vita.js',
+  'js/suoni.js', 'js/app.js',
   'icone/icona-180.png', 'icone/icona-192.png', 'icone/icona-512.png',
 ];
 

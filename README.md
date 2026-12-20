@@ -22,6 +22,7 @@ Levels are named after horse gaits.
 - Missed problems also show up more often in later games, and fade out as they are answered correctly.
 - Horses saved across all games build a ranch: 24 goals unlock special horses and things like a fence, a barn and a windmill.
 - The ranch has two screens to swipe between: the ranch itself, where the horses wander around, and the list of goals.
+- Tap something in the ranch and a horse goes and uses it: it drinks, jumps the hurdles, swims in the pond, pulls the carriage or runs along the rainbow.
 - Every game is recorded, along with the problems missed most often, so you can see what needs practice.
 
 Scores stay in the browser, on the device. There are no accounts, no tracking and no server.
@@ -64,7 +65,8 @@ npm test
 | `js/archivio.js` | Scores and progress |
 | `js/app.js` | Screens, input and animations |
 | `js/cavalli.js` | SVG horses, parachutes and icons |
-| `js/ranch.js` | Ranch scene: drawings, positions and horse movement |
+| `js/ranch.js` | Ranch scene: drawings and positions |
+| `js/vita.js` | Ranch life: how horses wander and what they do with each object |
 | `js/suoni.js` | Synthesized sound effects |
 | `sw.js` | Offline copy; new files must be added to its list |
 
