@@ -9,7 +9,7 @@ Un cavallo che scende col paracadute portando un'operazione; si salva scrivendon
 _Avoid_: elemento, nemico
 
 **Operazione**:
-Una somma o una moltiplicazione con un solo risultato giusto.
+Una somma, una sottrazione o una moltiplicazione con un solo risultato giusto.
 _Avoid_: domanda, problema
 
 **Livello**:

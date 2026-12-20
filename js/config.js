@@ -56,20 +56,22 @@ globalThis.CONFIG = {
       insieme: [1, 1, 2, 2], operazioni: ['tabelline'],
     },
     {
-      id: 3, nome: 'Somme grandi', descrizione: 'Somme fino a 100', esempio: '47 + 38',
+      id: 3, nome: 'Numeri grandi', descrizione: 'Più e meno fino a 100', esempio: '82 − 35',
       obiettivo: 20, secondiCaduta: 26, fattore: 0.92, secondiMinimi: 14,
-      insieme: [1, 1, 2, 2], operazioni: ['sommeGrandi'],
+      insieme: [1, 1, 2, 2], operazioni: ['sommeGrandi', 'sottrazioni'],
     },
     {
-      id: 4, nome: 'Gran galoppo', descrizione: 'Somme e tabelline, senza fine', esempio: '+ e ×',
+      id: 4, nome: 'Gran galoppo', descrizione: 'Tutti i conti, senza fine', esempio: '+ − ×',
       obiettivo: null, secondiCaduta: 24, fattore: 0.93, secondiMinimi: 10,
-      insieme: [1, 1, 2, 2, 2, 3], operazioni: ['sommeGrandi', 'tabelline'],
+      insieme: [1, 1, 2, 2, 2, 3], operazioni: ['sommeGrandi', 'sottrazioni', 'tabelline'],
     },
   ],
 
   operazioni: {
     sommeFacili: { tipo: 'somma', risultatoMin: 4, risultatoMax: 20, addendoMin: 1 },
     sommeGrandi: { tipo: 'somma', risultatoMin: 21, risultatoMax: 100, addendoMin: 5 },
+    // a − b: il primo numero va da primoMin a primoMax, si toglie almeno toltoMin.
+    sottrazioni: { tipo: 'sottrazione', primoMin: 21, primoMax: 100, toltoMin: 5, risultatoMin: 1 },
     tabelline: { tipo: 'moltiplicazione', min: 1, max: 10 },
   },
 

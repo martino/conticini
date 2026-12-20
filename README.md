@@ -1,6 +1,6 @@
 # Conticini
 
-A mental-math game for kids around 8 years old. Horses parachute down from the sky, each carrying a sum or a multiplication: type the answer to save them before they land in the mud.
+A mental-math game for kids around 8 years old. Horses parachute down from the sky, each carrying a math problem: type the answer to save them before they land in the mud.
 
 **[Play it here](https://martino.github.io/conticini/)** (the game is in Italian)
 
@@ -12,8 +12,8 @@ A mental-math game for kids around 8 years old. Horses parachute down from the s
 | --- | --- | --- |
 | Prime somme | Sums up to 20 | 20 horses |
 | Tabelline | Times tables, 1 to 10 | 20 horses |
-| Somme grandi | Sums up to 100 | 20 horses |
-| Gran galoppo | Sums and times tables mixed | Never |
+| Numeri grandi | Sums and subtractions up to 100 | 20 horses |
+| Gran galoppo | Sums, subtractions and times tables mixed | Never |
 
 - Finishing a level unlocks the next one. The pace picks up every 5 horses saved.
 - A wrong answer only resets the streak. A horse in the mud costs one of three hearts, shows the correct result, and its problem comes back later.

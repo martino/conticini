@@ -41,10 +41,10 @@ test('le tabelline escono tutte', () => {
   assert.equal(viste.size, 100);
 });
 
-test('il mix contiene sia somme sia moltiplicazioni', () => {
+test('il mix contiene somme, sottrazioni e moltiplicazioni', () => {
   const p = nuova(4); const segni = new Set();
   for (let i = 0; i < 60; i++) { segni.add(aspettaCavallo(p).op.segno); salvaUno(p); }
-  assert.deepEqual([...segni].sort(), ['+', '×']);
+  assert.deepEqual([...segni].sort(), ['+', '×', '−']);
 });
 
 test('la velocità cresce a ogni passo e si ferma al minimo', () => {
@@ -181,4 +181,26 @@ test('un errore aggiunge il conto al ripasso, senza superare il massimo', () => 
 test('anche con il ripasso un conto non si ripete subito', () => {
   const usciti = contiUsciti(conRipasso(4, { '7 × 8': 6 }), 30);
   usciti.forEach((t, i) => assert.ok(!usciti.slice(i + 1, i + 6).includes(t), usciti.join()));
+});
+
+// ---------- Sottrazioni ----------
+test('le sottrazioni restano entro 100 e non vanno mai sotto zero', () => {
+  const r = C.operazioni.sottrazioni;
+  for (let i = 0; i < 5000; i++) {
+    const o = generaOperazione(r);
+    assert.equal(o.segno, '−'); assert.equal(o.a - o.b, o.risultato);
+    assert.ok(o.a >= 21 && o.a <= 100 && o.b >= 5 && o.risultato >= 1, o.testo);
+  }
+});
+
+test('il terzo livello mescola somme e sottrazioni', () => {
+  const p = nuova(3); const segni = new Set();
+  while (!p.finita) { segni.add(aspettaCavallo(p).op.segno); salvaUno(p); }
+  assert.deepEqual([...segni].sort(), ['+', '−']);
+});
+
+test('una sottrazione sbagliata si può ripassare', () => {
+  assert.equal(globalThis.Motore.leggiOperazione('82 − 35').risultato, 47);
+  assert.ok(contiUsciti(conRipasso(3, { '82 − 35': 6 }), 15).includes('82 − 35'));
+  assert.ok(!contiUsciti(conRipasso(1, { '82 − 35': 6 }), 15).includes('82 − 35'));
 });

@@ -9,20 +9,31 @@
       const b = intero(regola.min, regola.max);
       return { a, b, segno: '×', risultato: a * b, testo: `${a} × ${b}` };
     }
+    if (regola.tipo === 'sottrazione') {
+      const a = intero(regola.primoMin, regola.primoMax);
+      const b = intero(regola.toltoMin, a - regola.risultatoMin);
+      return { a, b, segno: '−', risultato: a - b, testo: `${a} − ${b}` };
+    }
     const risultato = intero(regola.risultatoMin, regola.risultatoMax);
     const a = intero(regola.addendoMin, risultato - regola.addendoMin);
     const b = risultato - a;
     return { a, b, segno: '+', risultato, testo: `${a} + ${b}` };
   }
 
+  const CALCOLA = { '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b };
+
   function leggiOperazione(testo) {
     const [a, segno, b] = testo.split(' ').map((x, i) => (i === 1 ? x : Number(x)));
-    return { a, b, segno, risultato: segno === '+' ? a + b : a * b, testo };
+    return { a, b, segno, risultato: CALCOLA[segno](a, b), testo };
   }
 
   function rispetta(regola, { a, b, segno, risultato }) {
     if (regola.tipo === 'moltiplicazione') {
       return segno === '×' && Math.min(a, b) >= regola.min && Math.max(a, b) <= regola.max;
+    }
+    if (regola.tipo === 'sottrazione') {
+      return segno === '−' && a >= regola.primoMin && a <= regola.primoMax
+        && b >= regola.toltoMin && risultato >= regola.risultatoMin;
     }
     return segno === '+' && Math.min(a, b) >= regola.addendoMin
       && risultato >= regola.risultatoMin && risultato <= regola.risultatoMax;
