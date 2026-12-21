@@ -15,20 +15,19 @@ for (const forma of Object.keys(FORME)) {
   });
 }
 
-test('col dito si passa dal ranch ai traguardi e si torna', async (t) => {
-  const p = await apri(t, { forma: 'verticale', seme: conSalvati(230), hasTouch: true });
-  await p.tap('[data-azione=ranch]');
-  const attiva = () => p.$$eval('[data-pagina]', (l) => l.findIndex((b) => b.getAttribute('aria-pressed') === 'true'));
-  // Lo scorrimento finisce quando la linguetta cambia: su una macchina lenta ci vuole di più.
+// Il gesto col dito simulato non funziona nel Chromium senza finestra su Linux (CI):
+// si scorre con la rotellina orizzontale, che passa dallo stesso scorrimento con scatto.
+test('scorrendo di lato si passa dal ranch ai traguardi e si torna', async (t) => {
+  const p = await apri(t, { forma: 'verticale', seme: conSalvati(230) });
+  await p.click('[data-azione=ranch]');
   const arriva = (i) => p.waitForFunction((n) => document.querySelector(`[data-pagina="${n}"]`).getAttribute('aria-pressed') === 'true', i, { timeout: 5000 });
-  const cdp = await p.context().newCDPSession(p);
-  const dito = (x, dx) => cdp.send('Input.synthesizeScrollGesture', { x, y: 700, xDistance: dx, yDistance: 0, gestureSourceType: 'touch', speed: 1800 });
-  assert.equal(await attiva(), 0);
-  await dito(600, -450);
+  await arriva(0);
+  await p.mouse.move(400, 700);
+  await p.mouse.wheel(500, 0);
   await arriva(1);
-  const prossimo = await p.$eval('.prossimo', (e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; });
+  const prossimo = await p.$eval('.prossimo', (e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight && r.left >= 0 && r.right <= innerWidth; });
   assert.ok(prossimo, 'il prossimo traguardo è in vista');
-  await dito(200, 450);
+  await p.mouse.wheel(-500, 0);
   await arriva(0);
 });
 
