@@ -1,0 +1,4 @@
+#!/bin/sh
+# Un push su main aggiorna il gioco sul tablet: prima le regole devono passare.
+# I test nel browser li fa la CI (npm run test:browser per lanciarli qui).
+npm test --silent >/dev/null 2>&1 || { echo "npm test fallisce: push annullato. Lancia npm test per i dettagli."; exit 1; }

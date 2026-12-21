@@ -49,14 +49,21 @@ Installed copies download changes the next time they open online, and use them f
 
 ## Development
 
-Plain HTML, CSS and JavaScript, with no dependencies and no build step. Open `index.html` to play. Offline support needs HTTPS or `localhost`.
+Plain HTML, CSS and JavaScript, with no runtime dependencies and no build step. Open `index.html` to play. Offline support needs HTTPS or `localhost`.
 
 Node is only needed for the tests. The version is pinned in `.tool-versions` for [asdf](https://asdf-vm.com):
 
 ```sh
 asdf install
-npm test
+npm install
+npx playwright-core install chromium-headless-shell
+git config core.hooksPath .githooks   # runs npm test before every push
+
+npm test                # game rules, a few seconds
+npm run test:browser    # plays the real game in headless Chromium, about a minute
 ```
+
+Every push to `main` runs both test suites on GitHub Actions and, if they pass, publishes the game to GitHub Pages. `scripts/online.sh` waits for that and checks that the site serves the new files.
 
 | File | Contents |
 | --- | --- |

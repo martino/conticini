@@ -2,6 +2,10 @@
   "name": "conticini",
   "private": true,
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "test:browser": "node --test test/browser/*.test.js"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
   }
 }
